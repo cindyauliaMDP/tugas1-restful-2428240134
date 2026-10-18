@@ -1,24 +1,27 @@
 {
-  "name": "tugas1-restful-2428240134",
+  "name": "si5c_kuis1_cindyaulia",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "dev": "nodemon app.js",
+  "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cindyauliaMDP/tugas1-restful-2428240134.git"
+    "url": "git+https://github.com/cindyauliaMDP/si5c_kuis1_CindyAulia.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/cindyauliaMDP/tugas1-restful-2428240134/issues"
+    "url": "https://github.com/cindyauliaMDP/si5c_kuis1_CindyAulia/issues"
   },
-  "homepage": "https://github.com/cindyauliaMDP/tugas1-restful-2428240134#readme",
+  "homepage": "https://github.com/cindyauliaMDP/si5c_kuis1_CindyAulia#readme",
   "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.5",
     "express": "^5.2.1"
   },
   "devDependencies": {
