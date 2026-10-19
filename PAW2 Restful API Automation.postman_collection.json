@@ -1,0 +1,339 @@
+{
+  "info": {
+    "_postman_id": "0dde7284-5f76-4771-a299-3d52e7c85f49",
+    "name": "PAW2 Restful API Automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58421777",
+    "_collection_link": "https://go.postman.co/collection/58421777-0dde7284-5f76-4771-a299-3d52e7c85f49?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "A. CRUD",
+      "item": [
+        {
+          "name": "GET Semua Properti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\nconst data = pm.response.json();\r\n\r\npm.test(\"Response berupa array\", function () {\r\n    pm.expect(data).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Setiap data properti memiliki struktur yang benar\", function () {\r\n    data.forEach(function (property) {\r\n        pm.expect(property).to.be.an(\"object\");\r\n        pm.expect(property).to.have.property(\"id\");\r\n        pm.expect(property).to.have.property(\"judul\");\r\n        pm.expect(property).to.have.property(\"tipe\");\r\n        pm.expect(property).to.have.property(\"kota\");\r\n        pm.expect(property).to.have.property(\"luasM2\");\r\n        pm.expect(property).to.have.property(\"harga\");\r\n    });\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Tambah Properti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\nif (pm.response.code === 201) {\r\n    const body = pm.response.json();\r\n\r\n    // Sesuaikan dengan bentuk respons API jika diperlukan.\r\n    const property = body.data || body.property || body;\r\n    const id = property.id;\r\n\r\n    pm.test(\"Properti berhasil dibuat dan memiliki ID\", function () {\r\n        pm.expect(id).to.exist;\r\n        pm.expect(id).to.not.equal(null);\r\n    });\r\n\r\n    if (id !== undefined && id !== null) {\r\n        pm.environment.set(\"propertyId\", String(id));\r\n        console.log(\"propertyId tersimpan:\", id);\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"judul\": \"Rumah Uji Postman\",\r\n  \"tipe\": \"Rumah\",\r\n  \"kota\": \"Palembang\",\r\n  \"luasM2\": 120,\r\n  \"harga\": 750000000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/properties",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Properti Berdasarkan ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\nconst body = pm.response.json();\r\nconst property = body.data || body.property || body;\r\n\r\npm.test(\"Data properti memiliki ID yang sesuai\", function () {\r\n    pm.expect(property).to.have.property(\"id\");\r\n    pm.expect(String(property.id)).to.eql(\r\n        String(pm.environment.get(\"propertyId\"))\r\n    );\r\n});\r\n\r\npm.test(\"Data properti memiliki judul\", function () {\r\n    pm.expect(property).to.have.property(\"judul\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties/{{propertyId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties",
+                "{{propertyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Ubah Properti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\nconst body = pm.response.json();\r\nconst property = body.data || body.property || body;\r\n\r\npm.test(\"Judul properti berhasil diperbarui\", function () {\r\n    pm.expect(property.judul).to.eql(\r\n        \"Rumah Uji Postman - Revisi\"\r\n    );\r\n});\r\n\r\npm.test(\"Harga properti berhasil diperbarui\", function () {\r\n    pm.expect(property.harga).to.eql(800000000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"judul\": \"Rumah Uji Postman - Revisi\",\r\n  \"tipe\": \"Rumah\",\r\n  \"kota\": \"Palembang\",\r\n  \"luasM2\": 130,\r\n  \"harga\": 800000000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/properties/{{propertyId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties",
+                "{{propertyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Hapus Properti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 204 No Content\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"Response body kosong\", function () {\r\n    pm.expect(pm.response.text()).to.eql(\"\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/properties/{{propertyId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties",
+                "{{propertyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Verifikasi Properti Terhapus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Properti yang dihapus tidak ditemukan\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties/{{propertyId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties",
+                "{{propertyId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "B. Skenario Gagal",
+      "item": [
+        {
+          "name": "GET ID Tidak Ditemukan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 404 Not Found\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response menjelaskan properti tidak ditemukan\", function () {\r\n    const body = pm.response.json();\r\n\r\n    pm.expect(JSON.stringify(body).toLowerCase())\r\n        .to.include(\"tidak ditemukan\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties/9999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties",
+                "9999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Data Tidak Lengkap",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"judul\": \"Uji Data Tidak Lengkap\",\r\n  \"tipe\": \"Rumah\",\r\n  \"kota\": \"Palembang\",\r\n  \"luasM2\": 100\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/properties",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST API Key Tidak Valid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code adalah 401 Unauthorized\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"Response memiliki format JSON\", function () {\r\n    pm.response.to.be.json;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{bearer_token_00j9}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"judul\": \"Uji API Key Salah\",\r\n  \"tipe\": \"Rumah\",\r\n  \"kota\": \"Palembang\",\r\n  \"luasM2\": 100,\r\n  \"harga\": 500000000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/properties",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "properties"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
