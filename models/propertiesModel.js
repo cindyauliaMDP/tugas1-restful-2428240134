@@ -1,65 +1,21 @@
-let properties = [
-  {
-    id: 1,
-    judul: 'Rumah Minimalis 2 Lantai',
-    tipe: 'rumah',
-    kota: 'Surabaya',
-    luasM2: 120,
-    harga: 1250000000
-  },
-  {
-    id: 2,
-    judul: 'Apartemen Modern',
-    tipe: 'apartemen',
-    kota: 'Jakarta',
-    luasM2: 45,
-    harga: 850000000
-  },
-  {
-    id: 3,
-    judul: 'Ruko Strategis',
-    tipe: 'ruko',
-    kota: 'Bandung',
-    luasM2: 100,
-    harga: 1500000000
-  }
-];
+const mongoose = require('mongoose');
 
-let nextId = 4;
+// EMBEDDING: alamat disimpan di dalam dokumen properti
+const alamatSchema = new mongoose.Schema({
+  jalan: { type: String, trim: true },
+  kecamatan: { type: String, trim: true },
+  kota: { type: String, required: [true, 'kota wajib diisi'], trim: true },
+}, { _id: false });
 
-function getAll(kota) {
-  if (kota) return properties.filter((p) => p.kota === kota);
-  return properties;
-}
+const propertySchema = new mongoose.Schema({
+  judul: { type: String, required: [true, 'judul wajib diisi'], trim: true },
+  tipe: { type: String, required: [true, 'tipe wajib diisi'], trim: true, lowercase: true },
+  alamat: { type: alamatSchema, required: [true, 'alamat wajib diisi'] },
+  luasM2: { type: Number, required: [true, 'luasM2 wajib diisi'], min: [1, 'luasM2 minimal 1'] },
+  harga: { type: Number, required: [true, 'harga wajib diisi'], min: [0, 'harga tidak boleh negatif'] },
+  // REFERENCING: menyimpan ID agen
+  agenId: { type: mongoose.Schema.Types.ObjectId, ref: 'Agen' },
+  createdAt: { type: Date, default: Date.now },
+});
 
-function getById(id) {
-  return properties.find((p) => p.id === id);
-}
-
-function create(data) {
-  const baru = { id: nextId++, ...data };
-  properties.push(baru);
-  return baru;
-}
-
-function update(id, data) {
-  const index = properties.findIndex((p) => p.id === id);
-
-  if (index === -1) return null;
-
-  properties[index] = { ...properties[index], ...data, id };
-
-  return properties[index];
-}
-
-function remove(id) {
-  const index = properties.findIndex((p) => p.id === id);
-
-  if (index === -1) return false;
-
-  properties.splice(index, 1);
-
-  return true;
-}
-
-module.exports = { getAll, getById, create, update, remove };
+module.exports = mongoose.model('Property', propertySchema);
