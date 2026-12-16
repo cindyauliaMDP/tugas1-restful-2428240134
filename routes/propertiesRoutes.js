@@ -2,21 +2,17 @@ const express = require('express');
 const router = express.Router();
 
 const propertiesController = require('../controllers/propertiesController');
-const cekApiKey = require('../middlewares/cekApiKey');
+const verifyToken = require('../middlewares/verifyToken');
+const hanyaRole = require('../middlewares/hanyaRole');
 
-// GET semua property dan filter berdasarkan kota
-router.get('/properties', propertiesController.getAll);
+router.get('/', propertiesController.getAll);
+router.get('/:id', propertiesController.getById);
 
-// GET property berdasarkan ID
-router.get('/properties/:id', propertiesController.getById);
+// role admin dan user
+router.post('/', verifyToken, hanyaRole('user', 'admin'), propertiesController.create);
+router.put('/:id', verifyToken, hanyaRole('user', 'admin'), propertiesController.update);
 
-// POST property baru
-router.post('/properties', cekApiKey, propertiesController.create);
-
-// PUT property berdasarkan ID
-router.put('/properties/:id', cekApiKey, propertiesController.update);
-
-// DELETE property berdasarkan ID
-router.delete('/properties/:id', cekApiKey, propertiesController.remove);
+// hanya admin
+router.delete('/:id', verifyToken, hanyaRole('admin'), propertiesController.remove);
 
 module.exports = router;

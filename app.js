@@ -1,24 +1,42 @@
 require('dotenv').config();
-
+const mongoose = require('mongoose');
 const express = require('express');
 const cors = require('cors');
-const mongoose = require('mongoose');
-
-const app = express();
-const PORT = 3000;
 
 const logger = require('./middlewares/logger');
+const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
+
 const propertiesRoutes = require('./routes/propertiesRoutes');
 const agenRoutes = require('./routes/agenRoutes');
-const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 
-app.use(cors());
-app.use(express.json());
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET belum diisi di .env');
+  process.exit(1);
+}
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// ---------- Middleware global ----------
 app.use(logger);
+app.use(cors({
+  origin: process.env.CORS_ORIGIN,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+}));
+app.use(express.json());
 
-app.use(propertiesRoutes);
-app.use(agenRoutes);
+// ---------- Route dasar ----------
+app.get('/', (req, res) => {
+  res.send('Server Express.js berjalan!');
+});
 
+// ---------- Route per modul ----------
+app.use('/properties', propertiesRoutes);
+app.use('/agen', agenRoutes);
+app.use('/auth', authRoutes);
+
+// ---------- Handler 404 dan error handler (paling bawah) ----------
 app.use(notFoundHandler);
 app.use(errorHandler);
 

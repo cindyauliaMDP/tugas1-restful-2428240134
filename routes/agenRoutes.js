@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 
 const agenController = require('../controllers/agenController');
-const cekApiKey = require('../middlewares/cekApiKey');
+const verifyToken = require('../middlewares/verifyToken');
+const hanyaRole = require('../middlewares/hanyaRole');
 
-router.get('/agen', agenController.getAll);
-router.post('/agen', cekApiKey, agenController.create);
+router.get('/', agenController.getAll);
+router.post('/', verifyToken, hanyaRole('user', 'admin'), agenController.create);
 
 module.exports = router;
