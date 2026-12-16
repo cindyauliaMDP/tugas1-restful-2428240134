@@ -1,4 +1,5 @@
 const Agen = require('../models/agenModel');
+const { errorHttp } = require('../middlewares/errorHandler');
 
 async function create(req, res) {
   const { nama, telepon } = req.body;
@@ -11,4 +12,21 @@ async function getAll(req, res) {
   res.status(200).json(data);
 }
 
-module.exports = { create, getAll };
+async function update(req, res) {
+  const { nama, telepon } = req.body;
+  const agen = await Agen.findByIdAndUpdate(
+    req.params.id,
+    { nama, telepon },
+    { returnDocument: 'after', runValidators: true }
+  );
+  if (!agen) throw errorHttp(404, 'Agen tidak ditemukan');
+  res.status(200).json(agen);
+}
+
+async function remove(req, res) {
+  const deleted = await Agen.findByIdAndDelete(req.params.id);
+  if (!deleted) throw errorHttp(404, 'Agen tidak ditemukan');
+  res.status(204).send();
+}
+
+module.exports = { create, getAll, update, remove };
